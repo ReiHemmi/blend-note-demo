@@ -115,9 +115,9 @@
   const ORDER=['rb','hb','ca','pm','lg','rm','gi','hi'];
   const Z={rh:{n:'ローズヒップ',en:'ROSE HIP',c:'#c4472e',f:'赤い酸味',taste:'きゅんとした酸味とほのかな果実の香り',w:14,tg:['酸味','果実の香り']},ef:{n:'エルダーフラワー',en:'ELDERFLOWER',c:'#e7dca3',f:'花の香り',taste:'軽やかで繊細な花の香り',w:11,tg:['花の香り','軽やか']},lb:{n:'レモンバーム',en:'LEMON BALM',c:'#8fae5e',f:'レモンの香り',taste:'やさしいレモン調の香り',w:9,tg:['レモンの香り','やさしい']},mb:{n:'マロウブルー',en:'MALLOW BLUE',c:'#4b5fa8',f:'色が変わる',taste:'控えめな味。青い色が見どころ',w:8,tg:['青い色','控えめ']},la:{n:'ラベンダー',en:'LAVENDER',c:'#8a7cb3',f:'花の香り',taste:'個性的で華やかな香り',w:5,tg:['花の香り','華やか']},ne:{n:'ネトル',en:'NETTLE',c:'#5d7448',f:'草木の香り',taste:'青みのある穏やかな草木の香り',w:3,tg:['草木の香り','穏やか']}};
   const QS=[
-    {k:'ta',ey:'BASE',t:'いちばん好きな香りは',note:'これを土台にします',o:[['sweet','はちみつのような甘い香り','はちみつや焼き菓子が好きなら'],['roast','香ばしい香り','ほうじ茶や麦茶が好きなら'],['floral','りんごに似たやさしい花の香り','アップルティーが好きなら'],['clean','レモンのようなさわやかな香り','酸っぱくはありません']]},
-    {k:'ac',ey:'ACCENT',t:'もうひとつ重ねるなら',note:'土台に少しだけ足す香りです',o:[['gi','しょうがのぴりっとした辛み','ジンジャーエールが好きなら'],['pm','すっとするミント','ミントのお菓子が好きなら'],['hi','甘酸っぱさ','ベリーのジュースが好きなら・ルビー色になります'],['none','足さない','土台の香りだけで']]},
-    {k:'dr',ey:'HOW',t:'どう飲みますか',note:'量と蒸らす時間を合わせます',o:[['now','ラウンジですぐ','5分ほどで飲みきる'],['desk','席でゆっくり','作業しながら冷めていく'],['sweets','お菓子と一緒に','甘いお菓子やチョコと'],['meal','食事のあとに','後味を軽く']]}
+    {k:'sc',ey:'TIMING',t:'いつ飲みますか',note:'近いものを1つ選んでください',o:[['start','朝いちばん・始業前に',''],['sweets','昼食のあとに',''],['break','午後のひと休みに',''],['slow','夕方・仕事終わりに','']]},
+    {k:'pu',ey:'SCENE',t:'そのときどう過ごしますか',note:'',o:[]},
+    {k:'pick',ey:'CHOOSE',t:'どの香りにしますか',note:'',o:[]}
   ];
   const R=[
     {id:'r1',n:'ハニーブッシュとレモングラス',p:[['hb',2],['lg',.5]],m:[3,5],s:['break','sweets','start'],k:['sweet','clean'],d:'やわらかな甘い香り。レモンに似た香りが抜けて後味は軽め。'},
@@ -229,7 +229,7 @@
     const d=864e5,n=Date.now();
     S={who:'tenant',cups:[{t:n-9*d,name:'ハニーブッシュとレモングラス',p:[['hb',2],['lg',.5]],rt:5,why:'また飲みたい'},{t:n-6*d,name:'カモミールとレモングラス',p:[['ca',2],['lg',1]],rt:4,why:'ちょうどいい'},{t:n-2*d,name:'ルビー色のルイボス',p:[['rb',2],['hi',.5]],rt:3,why:'すっぱい'}],blends:[{n:'水曜のレモングラス',p:[['hb',2],['lg',.5]],min:4,origin:'自分で配合'}],wants:[],made:[],pending:{name:'ハニーブッシュとジンジャー',p:[['hb',2],['gi',.5]],t:n-36e5},seeded:1,meters:{}};
   }
-  let Q={ta:null,ac:null,dr:'now',av:[],skip:0};
+  let Q={sc:null,pu:null,pick:null,av:[],skip:0};
   S.taste=S.taste||{};
   if(SHOT!==null){const n=Date.now();S.taste={rb:{sc:4,str:'ok',mix:'yes',t:n},hb:{sc:5,str:'ok',mix:'yes',t:n},ca:{sc:3,str:'weak',mix:'yes',t:n}};S.guideOff=0;S.nick='しお';S.mid='m0shot1a2b3c';S.joined=n-12*864e5}
   /* ---- member id and server sync (db capability when served; local only otherwise) ---- */
@@ -299,30 +299,34 @@
   const meters=(p,vals)=>{const f=vals||profile(p);return [['軽い','しっかり',f.a],['すっきり','甘い香り',f.b],['やわらか','刺激的',f.c]].map(([l,r,v])=>{const lean=v>.56?r:v<.44?l:'';return `<div><div class="meter-label"><span class="${lean===l?'b':''}">${lean===l?`<b>${l}</b>`:l}</span><span>${lean===r?`<b>${r}</b>`:r}</span></div><div class="meter-track"><i style="left:${8+v*84}%"></i></div></div>`}).join('')};
   const tips=(p,min)=>{const m=Object.fromEntries(p),out=[];if(!p.length)return['瓶を選んで量を決めてください。'];if((m.pm||0)>1)out.push('ペパーミントは香りが強いのでティースプーン1杯までが目安です。');if(m.rb&&m.hb)out.push('ルイボスとハニーブッシュは似た味です。どちらか1つでも十分です。');if((m.hi||0)>.5)out.push('ハイビスカスは酸味と色が強く出ます。ティースプーン半分からが目安です。');if((m.rm||0)>.25)out.push('ローズマリーは香りが強いのでひとつまみから試してください。');if(m.gi)out.push('ジンジャーは長く蒸らすほど辛みが出ます。');if(m.ca&&min>4)out.push('カモミールは5分を超えると苦みが出やすくなります。');const total=p.reduce((a,[,v])=>a+v,0);if(total>3.5)out.push('合計がティースプーン3杯を超えると濃くなります。湯を少し増やしてください。');if(p.length>3)out.push('4種以上だと香りがまとまりにくくなります。');const keys=p.map(([k])=>k).sort().join();const hit=R.concat(CR).find(r=>r.p.length>1&&r.p.map(([k])=>k).sort().join()===keys);if(hit)out.push(`この組み合わせは「${hit.n}」として作られています。`);if(!out.length)out.push('最初は短めに蒸らして味を見て足してください。');return out};
   const nextMove=c=>{const p=c.p.map(x=>x.slice()),first=p[0],strong=p.find(([k])=>['pm','rm','gi','hi'].includes(k));let msg='同じ配合で蒸らしを1分短くしてみます。';if(c.why==='薄い'){first[1]+=.5;msg=`${H[first[0]].n}をティースプーン半分足します。`}else if(c.why==='濃い'){first[1]=Math.max(1,first[1]-.5);msg=`${H[first[0]].n}をティースプーン半分減らします。`}else if(c.why==='香りが強い'&&strong){strong[1]=Math.max(.25,strong[1]/2);msg=`${H[strong[0]].n}を半分にします。`}else if(c.why==='甘すぎる'){const h=p.find(([k])=>k==='hb');if(h){h[1]=Math.max(1,h[1]-.5);msg='ハニーブッシュをティースプーン半分減らします。'}}else if(c.why==='すっぱい'){const h=p.find(([k])=>k==='hi');if(h){h[1]=.25;msg='ハイビスカスをひとつまみにします。'}}else if(c.rt>=4)msg='前と同じ配合で淹れます。変えるならレモングラスをひとつまみ足します。';return{p,msg}};
-  const BASE={sweet:[['hb',2]],roast:[['rb',2]],floral:[['ca',2]],clean:[['hb',2],['lg',.5]]};
-  const BLAB={sweet:'はちみつのような甘い香り',roast:'香ばしい香り',floral:'花の香り',clean:'レモンに似た香り'};
-  const ACC={gi:{sweet:.5,roast:.5,floral:.5,clean:.5},pm:{sweet:.25,roast:.25,floral:.25,clean:.25},hi:{sweet:.25,roast:.5,floral:null,clean:.25}};
-  const ALAB={gi:'しょうがを少し',pm:'ミントをひとつまみ',hi:'甘酸っぱさを少し',none:'足さない'};
-  const AROMA={rb:'香ばしい香り',hb:'甘い香り',ca:'花の香り',pm:'ミントの香り',lg:'レモンに似た香り',rm:'ハーブの香り',gi:'しょうがの辛み',hi:'甘酸っぱさ'};let GEN={};
-  const BEST_ACC={sweet:'gi',roast:'gi',floral:'lg',clean:'gi'};
-  const NEXT_BASE={sweet:'clean',roast:'sweet',floral:'clean',clean:'sweet'};
+  const DESK={id:'desk',l:'席で作業しながら',sub:'冷めていっても飲める一杯',dr:'desk',aff:{hb:.6,rb:.6,lg:.4},pen:{ca:-.6,hi:-.6}};
+  const MEET={id:'meet',l:'打ち合わせ・会議に持って入る',sub:'香りは控えめに',dr:'desk',aff:{hb:.7,rb:.7,lg:.3},pen:{pm:-2,rm:-2,gi:-1}};
+  const SCENE={
+    start:[DESK,MEET,{id:'lounge',l:'ラウンジで一杯飲んでから',sub:'香りがはっきり立つ一杯',dr:'now',aff:{pm:1.2,lg:1,rm:.4,gi:.4}},{id:'food',l:'朝ごはんや甘いものと',sub:'甘さに負けない一杯',dr:'sweets',aff:{hb:.8,hi:.6,gi:.4}}],
+    sweets:[{id:'light',l:'後味を軽く',sub:'レモンやミントの香り',dr:'meal',aff:{lg:1.2,pm:.8}},DESK,{id:'snack',l:'甘いお菓子と',sub:'チョコや焼き菓子と',dr:'sweets',aff:{hi:.9,hb:.5,rb:.5}},{id:'talk',l:'同僚と話しながら',sub:'クセの少ない一杯',dr:'now',aff:{hb:.8,rb:.6,lg:.4},pen:{pm:-1,rm:-2,gi:-1}}],
+    break:[{id:'snack',l:'お菓子と一緒に',sub:'チョコや焼き菓子と',dr:'sweets',aff:{hi:.9,rb:.6,hb:.5}},{id:'stand',l:'席を立ってひと休み',sub:'いつもと違う香りを',dr:'now',aff:{ca:.6,gi:.6,pm:.4,hi:.4},nov:1},DESK,MEET],
+    slow:[{id:'slowly',l:'時間をかけてゆっくり',sub:'やさしい香りの一杯',dr:'now',aff:{ca:1.2,rb:.6,hb:.4},pen:{pm:-1,rm:-1}},{id:'sweet',l:'甘いものと',sub:'甘さに負けない一杯',dr:'sweets',aff:{hb:.6,rb:.6,gi:.5}},{id:'desk',l:'残りの作業をしながら',sub:'冷めていっても飲める一杯',dr:'desk',aff:{hb:.6,rb:.6,lg:.4},pen:{ca:-.6,hi:-.6}},{id:'home',l:'帰る前に一杯',sub:'しょうがや香ばしい香り',dr:'now',aff:{gi:.8,rb:.6,hb:.4}}]};
+  const SCL={start:'朝いちばん',sweets:'昼食のあと',break:'午後のひと休み',slow:'夕方'};
+  const clockSc=()=>{const h=new Date().getHours()+new Date().getMinutes()/60;return h<11?'start':h<14?'sweets':h<16.5?'break':'slow'};
+  const act=()=>(SCENE[Q.sc||clockSc()]||[]).find(x=>x.id===Q.pu)||null;
+  const QL={r1:'はちみつの甘さにレモンの香り',r2:'甘い香りにしょうがのぴりっと',r3:'甘い香りにミントを少し',r4:'りんごに似た花の香りとレモン',r5:'香ばしくまるい味',r6:'はちみつのような甘い香り',r7:'りんごに似たやさしい花の香り',r8:'すっとするミントの香り',r9:'レモンに似た軽い香り',r10:'香ばしさにしょうがの辛み',r11:'ルビー色の甘酸っぱさ',r12:'甘い香りに酸味をほんの少し',r13:'レモンにハーブの香りを少し',r14:'花の香りにはちみつの甘さ'};
+  let GEN={};
+  const shareOf=r=>{const t=r.p.reduce((a,[,v])=>a+v,0)||1;return r.p.map(([k,v])=>[k,v/t])};
+  const hist=r=>{const key=r.p.map(([k])=>k).sort().join();const xs=(S.cups||[]).filter(c=>c.rt&&c.p&&c.p.map(([k])=>k).sort().join()===key);return xs.length?xs.reduce((a,c)=>a+(c.rt-3)*.7,0)/xs.length:0};
+  const drunk=r=>(S.cups||[]).some(c=>c.name===r.n);
+  const scoreR=r=>{const sc=Q.sc||clockSc(),a=act();let v=r.s.includes(sc)?2:0;shareOf(r).forEach(([k,w])=>{if(a){v+=((a.aff||{})[k]||0)*w*2;v+=((a.pen||{})[k]||0)*(w<.3?.6:1)}});if(a&&a.nov&&!drunk(r))v+=.8;return v+pref(r)+hist(r)};
+  const sig=r=>r.k.slice().sort().join();
+  const cands=()=>{const ok=R.filter(r=>!r.p.some(([k])=>Q.av.includes(k))&&!r.p.some(([k])=>S.taste[k]&&S.taste[k].mix==='no'&&r.p.length>1&&r.p[0][0]!==k)).map(r=>({r,v:scoreR(r)})).sort((a,b)=>b.v-a.v);const out=[],seen=new Set();ok.forEach(x=>{if(out.length<4&&!seen.has(sig(x.r))){seen.add(sig(x.r));out.push(x.r)}});ok.forEach(x=>{if(out.length<4&&!out.includes(x.r))out.push(x.r)});return out};
+  const qOf=n=>{const base=QS[n-1];if(n===1){const c=clockSc();return {...base,o:base.o.map(o=>[o[0],o[1],o[0]===c?'今の時間':''])}}
+    if(n===2){const sc=Q.sc||clockSc();return {...base,note:`${SCL[sc]}の過ごし方に近いものを1つ`,o:SCENE[sc].map(x=>[x.id,x.l,x.sub])}}
+    return {...base,note:'ここまでの答えとこれまでの好みから4つに絞りました',o:cands().map(r=>[r.id,QL[r.id]||r.n,r.n])}};
   const brewMin=k=>{const m=((H[k].brew.split('・')[1]||'').match(/\d+/g)||[4]).map(Number);return [m[0],m[1]||m[0]]};
-  const mkBlend=(b,a)=>{if(!BASE[b])return null;let p=BASE[b].map(x=>x.slice());if(a==='lg'){if(p.some(([k])=>k==='lg'))return null;p.push(['lg',1])}else if(a&&a!=='none'){const v=(ACC[a]||{})[b];if(v==null)return null;p.push([a,v])}
-    if(Q.dr==='desk'){if(p.some(([k])=>k==='lg')&&p.some(([k])=>k==='hi'))return null;p=p.map(([k,v])=>[k,k==='ca'?Math.min(v,1.5):(k==='gi'||k==='hi')?Math.min(v,.25):v])}
-    if(p.some(([k])=>Q.av.includes(k)))return null;
-    const n=p.map(([k])=>H[k].n).join('と'),main=p[0][0],acc=p.length>1?p[p.length-1][0]:null;
-    const d=b==='clean'?`はちみつのような甘い香りにレモンに似た香りを重ねました。`+(p.length>2?`${AROMA[acc]}を少しだけ足しています。`:''):acc?`${H[main].taste}に${AROMA[acc]}を少しだけ重ねました。`:H[main].taste;
-    const mm=brewMin(main);if(acc==='gi')mm[1]=Math.max(mm[1],5);return {n,p,m:mm,d,gen:1,b,a}};
-  const compose=()=>{const b=Q.ta||'sweet',a=Q.ac||'none',tries=[[b,a]];
-    if(b==='floral'&&a==='hi')tries.push(['floral','lg'],['roast','hi']);
-    tries.push([b,a==='none'?BEST_ACC[b]:'none'],[NEXT_BASE[b],a],[b,'none']);Object.keys(BASE).forEach(x=>tries.push([x,'none']));
-    const seen=new Set(),out=[];tries.forEach(([x,y])=>{if(out.length>=3)return;const r=mkBlend(x,y);if(!r)return;const key=r.p.map(([k])=>k).join();if(seen.has(key))return;seen.add(key);r.id='g'+(out.length+1);out.push(r)});
-    if(!out.length){const r=mkBlend('sweet','none')||{n:H.hb.n,p:[['hb',2]],m:[3,5],d:H.hb.taste,gen:1};r.id='g1';out.push(r)}
+  const compose=()=>{const a=act(),list=cands();if(Q.pick){const i=list.findIndex(r=>r.id===Q.pick);if(i>0)list.unshift(list.splice(i,1)[0]);else if(i<0){const r=R.find(x=>x.id===Q.pick);if(r&&!r.p.some(([k])=>Q.av.includes(k)))list.unshift(r)}}
     const fav=tasteDone().slice().sort((x,y)=>S.taste[y].sc-S.taste[x].sc)[0];
-    const reason=[BLAB[b],ALAB[a],({now:'ラウンジですぐ',desk:'席でゆっくり',sweets:'お菓子と一緒に',meal:'食事のあとに'})[Q.dr],fav&&S.taste[fav].sc>=4?`${H[fav].n}${S.taste[fav].sc}点`:null].filter(Boolean).join('・')+(b==='floral'&&a==='hi'?'（花の香りと甘酸っぱさは合わないので別の配合に分けました）':'')+(Q.dr==='desk'&&out[0].p.length<(BASE[b].length+(a==='none'?0:1))?'（席で長く置くと味が変わる素材は外しました）':'');
-    GEN={};out.forEach(r=>{r.reason=reason;GEN[r.id]=r});return out};
-  const ranked=()=>{const main=(BASE[Q.ta]||BASE.sweet)[0][0];const ok=R.filter(r=>!r.p.some(([k])=>Q.av.includes(k)));const score=r=>(r.p[0][0]===main?3:r.p.some(([k])=>k===main)?1.5:0)+(Q.ac&&Q.ac!=='none'&&r.p.some(([k])=>k===Q.ac)?2:0)+(Q.ac==='none'&&r.p.length===1?1:0)+pref(r);return ok.slice().sort((x,y)=>score(y)-score(x))};
-  const fit=r=>({p:r.p.map(([k,v],i)=>[k,i===0?Math.max(1,v+(Q.dr==='sweets'?.5:Q.dr==='meal'?-.5:0)):v]),min:Q.dr==='sweets'?r.m[1]:(Q.dr==='meal'||Q.dr==='desk')?r.m[0]:Math.round((r.m[0]+r.m[1])/2)});
+    const reason=[SCL[Q.sc||clockSc()],a&&a.l,fav&&S.taste[fav].sc>=4?`${H[fav].n}${S.taste[fav].sc}点`:null].filter(Boolean).join('・')+((S.cups||[]).some(c=>c.rt)?'・これまでの★':'');
+    GEN={};return list.map(r=>{const g={...r,id:'g'+r.id,src:r.id,gen:1,reason};GEN[g.id]=g;return g})};
+  const ranked=()=>cands();
+  const fit=r=>{const dr=(act()||{}).dr||'now';let p=r.p.map(([k,v],i)=>[k,i===0?Math.max(1,v+(dr==='sweets'?.5:dr==='meal'?-.5:0)):v]);if(dr==='desk')p=p.map(([k,v])=>[k,k==='ca'?Math.min(v,1.5):(k==='gi'||k==='hi')?Math.min(v,.25):v]);const m=r.m||[4,4];return {p,min:dr==='sweets'?m[1]:(dr==='meal'||dr==='desk')?m[0]:Math.round((m[0]+m[1])/2)}};
   const setCup=(r,src='recipe')=>{const f=src==='omakase'?fit(r):{p:r.p.map(x=>x.slice()),min:Math.round(((r.m||[4,4])[0]+(r.m||[4,4])[1])/2)};CUP={id:r.id,name:r.n,p:f.p,min:f.min,why:r.d||r.tx||'',reason:r.reason||'',gen:!!r.gen,src,author:r.author||null,alt:R.filter(x=>x.id!==r.id).slice(0,3)};left=CUP.min*60};
   const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1800)};
   const go=path=>{location.hash=path};
@@ -357,7 +361,7 @@
     <section class="section"><div class="section-head"><div><h2>今月のコラム</h2></div></div><a class="column-card" href="#/news/${article.id}"><div class="column-visual">${illust('column','ハーブのコラム','')}</div><div class="body"><span class="ey">${article.jc}</span><h3>${article.t}</h3><p>${article.body[0]}</p></div></a></section>
     <section class="section"><a class="rules-link" href="#/rules">使い方とお願い →</a><p class="sample">記録とレシピは見本です。</p></section>
   </div>`};
-  V.omakase=a=>{const n=Math.max(1,Math.min(QS.length,+a[0]||1)),q=QS[n-1];return `<div class="page">${back(n===1?'#/make':`#/omakase/${n-1}`)}<div class="quiz-head"><div class="progress-info"><span>質問 ${n}</span><b>${n} / ${QS.length}</b></div><div class="progress"><i style="width:${n/QS.length*100}%"></i></div></div><section class="quiz-body">${n===1?illust('choose','配合を選ぶ人','choose-illust'):''}<h1>${q.t}</h1><p class="quiz-note">${q.note||'近いものを1つ選んでください'}</p><div class="choice-grid">${q.o.map((o,i)=>`<button class="choice" data-q="${q.k}" data-v="${o[0]}"><span class="num">0${i+1}</span><span><b>${o[1]}</b>${o[2]?`<small>${o[2]}</small>`:''}</span></button>`).join('')}</div></section></div>`};
+  V.omakase=a=>{const n=Math.max(1,Math.min(QS.length,+a[0]||1)),q=qOf(n);return `<div class="page">${back(n===1?'#/make':`#/omakase/${n-1}`)}<div class="quiz-head"><div class="progress-info"><span>質問 ${n}</span><b>${n} / ${QS.length}</b></div><div class="progress"><i style="width:${n/QS.length*100}%"></i></div></div><section class="quiz-body">${n===1?illust('choose','配合を選ぶ人','choose-illust'):''}<h1>${q.t}</h1><p class="quiz-note">${q.note||'近いものを1つ選んでください'}</p><div class="choice-grid">${q.o.map((o,i)=>`<button class="choice" data-q="${q.k}" data-v="${o[0]}"><span class="num">0${i+1}</span><span><b>${o[1]}</b>${o[2]?`<small>${o[2]}</small>`:''}</span></button>`).join('')}</div></section></div>`};
   V.result=()=>{if(!CUP)setCup(R[0]);const vals=S.meters[CUP.name],expert=CUP.author?getAuthor(CUP.author):AUTHORS[0];return `<div class="page">${back('#/make')}<section class="result-head">${CUP.gen?'<span class="lbl">あなた専用の配合</span>':''}<h1>${blendName(CUP.name)}</h1><p class="lead">${esc(CUP.why)}</p>${CUP.gen&&CUP.reason?`<p class="reason">組んだ理由：${esc(CUP.reason)}</p>`:''}${CUP.src==='omakase'&&tasteDone().length?`<p class="tuned">8種めぐりの点数（${tasteDone().length}種）も使って組みました</p>`:''}</section>
     <section class="result-panel"><span class="lbl">使うもの</span><div class="mix-large">${CUP.p.map(([k,v])=>`<div class="ingredient">${photo(k)}<div><b>${H[k].n}</b><small>${H[k].en}</small></div><span class="amount">${spoon(v)}</span></div>`).join('')}</div><div class="result-total"><span>合計</span><span>3g</span></div></section>
     <section class="section"><div class="section-head"><div><h2>味の目盛り</h2></div></div><div class="meters">${meters(CUP.p,vals)}</div><div class="meter-note"><span>素材の特徴から</span><button class="edit-meter" id="editMeter">飲んだら感じ方を直す</button></div></section>
@@ -455,7 +459,7 @@
     if(d.jar){const [k,lv]=d.jar.split(':'),j=ADM.data.site.jars;j[k]={...(j[k]||{at:0}),lv:+lv};saveSite();const y=scrollY;render();scrollTo(0,y);return}
     if(d.refill){const k=d.refill,n=Date.now();ADM.data.site.jars[k]={lv:3,at:n};ADM.data.site.refills.unshift({k,t:n,by:'当社'});saveSite();toast(H[k].n+'の補充を記録しました');const y=scrollY;render();scrollTo(0,y);return}
     if(d.addel){if(!confirm('この人の記録をサーバーから消しますか。元に戻せません。'))return;const id=d.addel;(async()=>{if(ADM.src==='server'&&DB.db){try{for(const col of ['cups','blends']){const q=await DB.db.collection(col).where('mid','==',id).get();for(const x of q.docs)await DB.db.doc(col+'/'+x.id).delete()}await DB.db.doc('members/'+id).delete()}catch(e){dbErr(e)}}ADM.data.members=ADM.data.members.filter(m=>m.id!==id);ADM.data.cups=ADM.data.cups.filter(c=>c.mid!==id);ADM.data.blends=ADM.data.blends.filter(b=>b.mid!==id);toast('記録を消しました');go('#/admin/members')})();return}
-    if(d.q){Q[d.q]=d.v;const idx=QS.findIndex(q=>q.k===d.q);t.classList.add('on');setTimeout(()=>{if(idx===QS.length-1){const list=compose(),best=list[0]||R[0];setCup(best,'omakase');CUP.alt=list.slice(1,3);go(`#/rec/${best.id}`)}else go(`#/omakase/${idx+2}`)},160);return}
+    if(d.q){Q[d.q]=d.v;if(d.q==='sc'){Q.pu=null;Q.pick=null}if(d.q==='pu')Q.pick=null;const idx=QS.findIndex(q=>q.k===d.q);t.classList.add('on');setTimeout(()=>{if(idx===QS.length-1){const list=compose(),best=list[0]||R[0];setCup(best,'omakase');CUP.alt=list.slice(1,4);go(`#/rec/${best.id}`)}else go(`#/omakase/${idx+2}`)},160);return}
     if(d.av){Q.av=Q.av.includes(d.av)?Q.av.filter(x=>x!==d.av):Q.av.concat(d.av);t.classList.toggle('on');return}
     if(t.id==='showCup'||t.id==='noneAvoid'){if(t.id==='noneAvoid')Q.av=[];const list=compose();setCup(list[0]||R[0],'omakase');CUP.alt=list.slice(1,3);go('#/cup');return}
     if(d.quick){ratingSheet('pending');setTimeout(()=>{const b=$(`[data-like="${d.quick}"]`);if(b)b.click()},0);return}
@@ -468,7 +472,7 @@
     if(d.like){RATE.like=d.like;document.querySelectorAll('[data-like]').forEach(b=>b.classList.toggle('on',b===t));$('#rateMore').style.display='block';return}
     if(d.star){RATE.rt=+d.star;document.querySelectorAll('[data-star]').forEach(b=>b.classList.toggle('on',+b.dataset.star<=RATE.rt));return}
     if(d.why){RATE.why=d.why;document.querySelectorAll('[data-why]').forEach(b=>b.classList.toggle('on',b===t));return}
-    if(t.id==='saveRate'){const c=RATE.src==='pending'?S.pending:CUP;const rt=RATE.rt||(RATE.like==='like'?4:2);const c1={t:Date.now(),name:c.name,p:c.p.map(x=>x.slice()),min:c.min||4,src:c.src||'',rt,like:RATE.like||'',why:RATE.why||(RATE.like==='like'?'また飲みたい':'香りが強い'),ans:c.src==='omakase'?{ta:Q.ta,ac:Q.ac,dr:Q.dr}:null,...(c.sample?{sample:1}:{})};S.cups.push(c1);remote.cup(c1);if(RATE.src==='pending')S.pending=null;save();closeSheet();toast('記録しました');render();return}
+    if(t.id==='saveRate'){const c=RATE.src==='pending'?S.pending:CUP;const rt=RATE.rt||(RATE.like==='like'?4:2);const c1={t:Date.now(),name:c.name,p:c.p.map(x=>x.slice()),min:c.min||4,src:c.src||'',rt,like:RATE.like||'',why:RATE.why||(RATE.like==='like'?'また飲みたい':'香りが強い'),ans:c.src==='omakase'?{sc:Q.sc,pu:Q.pu,pick:Q.pick}:null,...(c.sample?{sample:1}:{})};S.cups.push(c1);remote.cup(c1);if(RATE.src==='pending')S.pending=null;save();closeSheet();toast('記録しました');render();return}
     if(t.id==='editMeter'){meterSheet();return}
     if(d.meter){METER[d.meter]=+t.value/100;return}
     if(t.id==='saveMeter'){S.meters[CUP.name]={...METER};save();closeSheet();render();toast('感じ方を残しました');return}
@@ -512,7 +516,7 @@
   document.addEventListener('submit',e=>{if(e.target.id==='postForm'){e.preventDefault();const f=e.target,val=id=>(f.querySelector('#'+id)||{}).value||'';remote.post({nick:val('postNick').trim(),n:val('postName').trim(),p:postDraft?postDraft.p.map(x=>x.slice()):[],tags:[...f.querySelectorAll('[data-posttag].on')].map(b=>b.textContent),tx:val('postTx').trim(),scope:(f.querySelector('[data-scope].on')||{}).textContent||'この施設'});postDraft=null;toast('確認に送りました');setTimeout(()=>{rtab='community';go('#/recipes')},900)}});
   $('#sheetBg').addEventListener('click',e=>{if(e.target.id==='sheetBg')closeSheet()});
   window.addEventListener('hashchange',render);
-  if(SHOT==='cup'||SHOT==='meter'||SHOT==='ai'){Q={ta:'sweet',ac:'gi',dr:'now',av:[],skip:0};const list=compose();setCup(list[0],'omakase');CUP.alt=list.slice(1,3);location.hash=SHOT==='ai'?'#/rec/'+list[0].id:'#/cup'}
+  if(SHOT==='cup'||SHOT==='meter'||SHOT==='ai'){Q={sc:'break',pu:'snack',pick:null,av:[],skip:0};const list=compose();setCup(list[0],'omakase');CUP.alt=list.slice(1,3);location.hash=SHOT==='ai'?'#/rec/'+list[0].id:'#/cup'}
   if(SHOT==='bench'){B={p:{hb:2,lg:.5,pm:.25},min:4};location.hash='#/bench'}
   render();
   if(!S.who&&SHOT===null)setTimeout(whoSheet,350);
